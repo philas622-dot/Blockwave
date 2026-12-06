@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blockwave: Block Puzzle</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--mute:rgba(255,255,255,.55);--line:rgba(255,255,255,.09);--card:rgba(255,255,255,.04);--cy:#22d3ee;--am:#fcd34d;--gm:#67e8f9;--li:#a3e635;--bw:min(94vw,440px);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;color:#fff;font:500 14px/1.45 Outfit,system-ui,sans-serif;min-height:100vh;background:radial-gradient(700px 420px at 85% -5%,rgba(124,58,237,.24),transparent),radial-gradient(600px 400px at 0 100%,rgba(20,184,166,.1),transparent),#05050c}
+button{font:inherit;color:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(5,5,12,.82);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.bar{max-width:900px;margin:auto;display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.03em}
+.logo i{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:5px;border-radius:8px;background:rgba(255,255,255,.08)}.logo b{width:7px;height:7px;border-radius:2px;display:block}
+nav{display:flex;gap:2px;overflow-x:auto}nav a{padding:6px 12px;border-radius:99px;color:var(--mute);font-weight:700;font-size:13px}nav a.on{background:rgba(255,255,255,.1);color:#fff}
+.pills{margin-left:auto;display:flex;gap:6px}.pill{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 11px;font-weight:800;font-variant-numeric:tabular-nums;font-size:13px}
+main{max-width:900px;margin:auto;padding:20px 14px 70px}
+h1{font-size:28px;letter-spacing:-.02em;margin:2px 0 6px}h2{font-size:18px;margin:24px 0 4px}
+.lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}.mute{color:var(--mute)}.sm{font-size:12px}
+.card{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 13px;font-weight:700;font-size:13px}
+.btn:hover:not(:disabled){border-color:rgba(255,255,255,.3)}.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:linear-gradient(135deg,#7c3aed,#a855f7);border:0;box-shadow:0 6px 20px -6px rgba(124,58,237,.7)}.btn.w{width:100%}
+.tag{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:800;background:rgba(255,255,255,.08)}
+.big{font-size:36px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.hud{width:var(--bw);display:flex;justify-content:space-between;align-items:end}
+#board{width:var(--bw);aspect-ratio:1;display:grid;grid-template-columns:repeat(10,1fr);box-shadow:0 0 0 1px var(--line);border-radius:16px;background:rgba(255,255,255,.025);overflow:hidden;touch-action:none}
+.c{position:relative}.c::after{content:"";position:absolute;inset:1.5px;border-radius:5px;background:rgba(255,255,255,.05)}
+.c.on::after{background:var(--c);box-shadow:0 0 10px -2px var(--c),inset 0 0 0 1px rgba(255,255,255,.25)}
+.c.pv::after{background:var(--c);opacity:.55;outline:2px solid rgba(255,255,255,.5)}.c.bad::after{background:rgba(244,63,94,.4)}
+.tray{width:var(--bw);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pc{height:calc(var(--bw)/10*2.3);border:1px solid var(--line);background:var(--card);border-radius:14px;display:grid;place-content:center;gap:2px;touch-action:none;cursor:grab}
+.pc.used{opacity:.2}.pc.lift{opacity:.35}.pc i{width:calc(var(--bw)/10*.45);height:calc(var(--bw)/10*.45);border-radius:3px;background:var(--c)}.pc i.e{visibility:hidden}
+.ghost{position:fixed;left:0;top:0;display:grid;pointer-events:none;z-index:40;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.ghost i{margin:1.5px;border-radius:5px;background:var(--c)}.ghost i.e{visibility:hidden}
+.pu{width:var(--bw);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bar2{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}.bar2>div{height:100%;background:linear-gradient(90deg,var(--cy),#a78bfa)}
+.ov{position:fixed;inset:0;background:rgba(5,5,12,.86);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
+.ov .card{background:#10101c;max-width:360px;width:100%;text-align:center}
+.heat{display:grid;grid-template-columns:repeat(10,1fr);gap:1px;width:150px;margin:8px auto}.heat i{aspect-ratio:1;border-radius:2px;background:rgba(34,211,238,var(--a))}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);margin-top:6px}
+.adbox{margin:12px 0;padding:28px 10px;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#ec4899)}
+.sw{display:flex;gap:4px;margin:8px 0}.sw i{width:18px;height:18px;border-radius:5px}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#1b1b2e;border:1px solid var(--line);padding:9px 16px;border-radius:99px;z-index:50;font-weight:700}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><header><div class="bar" id="hd"></div></header><main id="app"></main><div id="ov"></div><div id="tt"></div>
+<script>
+const K='bw3',N=10,$=s=>document.querySelector(s);
+const TH={neon:{n:'Neon',c:['#22d3ee','#a78bfa','#f472b6','#a3e635','#fbbf24']},sunset:{n:'Sunset',p:300,c:['#fb7185','#fb923c','#fbbf24','#f43f5e','#e879f9']},mint:{n:'Mint',g:8,c:['#6ee7b7','#34d399','#5eead4','#a7f3d0','#2dd4bf']},ocean:{n:'Ocean',p:500,c:['#38bdf8','#60a5fa','#22d3ee','#818cf8','#2dd4bf']},space:{n:'Space (season)',pass:1,c:['#818cf8','#c084fc','#38bdf8','#f0abfc','#e2e8f0']}};
+const SHP=[['1'],['11'],['111'],['1111'],['11111'],['1','1'],['1','1','1'],['1','1','1','1'],['1','1','1','1','1'],['11','11'],['111','111','111'],['10','11'],['01','11'],['11','10'],['11','01'],['100','100','111'],['001','001','111'],['111','010'],['110','011'],['011','110']].map(r=>{const m=r.map(x=>[...x].map(Number)),n=m.flat().filter(Boolean).length;return{m,n,rect:m.flat().every(Boolean)}});
+const MS=[{k:'blocks',l:'Clear 40 blocks',t:40,xp:60,r:30},{k:'combo',l:'Make a 3x combo',t:1,xp:60,r:30},{k:'games',l:'Play 3 games',t:3,xp:40,r:20}];
+const DAYC=[30,40,50,60,80,100,150],TIERS=20,XPT=120,PU={undo:60,hammer:80,shuffle:70};
+const TN=['Rookie','Apprentice','Adept','Expert','Master','Champion','Legend','Mythic'],tn=l=>TN[Math.min(7,(l-1)/50|0)],goalL=l=>Math.min(52,3+((l-1)/8|0)),MAXL=400,WT=[[1500,100,0],[3000,0,5],[5000,0,10]];
+const BW_API=''; // set to your leaderboard server URL (see server.mjs). Published previews cannot call out.
+const def=()=>({coins:120,gems:10,xp:0,sx:0,theme:'neon',owned:['neon'],inv:{undo:2,hammer:1,shuffle:1},best:0,games:0,noads:false,pass:false,pc:{f:[],p:[]},t0:0,streak:0,last:'',grace:'',runs:[],diff:.5,smart:true,why:'Starting at Balanced. It adapts after your first games.',ev:[],md:'',ms:[],dd:'',inter:0,lastInter:0,snd:true,hap:true,tok:'',name:'Player'+(100+Math.floor(Math.random()*900)),lp:1,wk:{id:'',tries:0,best:0,top:[],cl:[]}});
+function load(){try{const r=localStorage.getItem(K);if(r)return Object.assign(def(),JSON.parse(r))}catch(e){}return def()}
+let S=load(),G=null,drag=null,AD=null,adT=null,page='play',hammer=null;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const today=()=>new Date().toISOString().slice(0,10),n$=n=>n.toLocaleString('en-US'),lvl=()=>1+Math.floor(S.xp/200);
+const wk=()=>{const d=new Date(),k=d.getUTCDay()||7;return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-k+1)).toISOString().slice(0,10)};
+const ev=(t,d)=>{S.ev.push(Object.assign({t,ts:Date.now()},d));if(S.ev.length>300)S.ev.shift()};
+const gain=(c,n)=>{S[c]+=n;save()};
+function say(m){const t=$('#tt');t.innerHTML='<div class="toast">'+m+'</div>';clearTimeout(say.h);say.h=setTimeout(()=>t.innerHTML='',2200)}
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const cellsOf=m=>{const o=[];m.forEach((row,r)=>row.forEach((v,c)=>v&&o.push([r,c])));return o};
+const fits=(m,r,c,g=G.g)=>cellsOf(m).every(([y,x])=>{const R=r+y,C=c+x;return R>=0&&R<N&&C>=0&&C<N&&g[R*N+C]<0});
+const fitsAny=p=>{for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(fits(p.s.m,r,c))return true;return false};
+const anyFit=()=>G.tray.some(p=>p&&fitsAny(p));
+const fill=()=>G.g.filter(v=>v>=0).length/(N*N);
+function full(g){const idx=new Set();let n=0;for(let a=0;a<N;a++){let r=true,c=true;for(let b=0;b<N;b++){if(g[a*N+b]<0)r=false;if(g[b*N+a]<0)c=false}if(r){n++;for(let b=0;b<N;b++)idx.add(a*N+b)}if(c){n++;for(let b=0;b<N;b++)idx.add(b*N+a)}}return{n,idx}}
+/* adaptive piece generator: difficulty d in 0..1 biases toward large or awkward pieces */
+function pick(){const d=G.mode==='level'?Math.min(1,.25+G.lv/450):G.mode==='weekly'?.5:S.smart?S.diff:.5,w=SHP.map(s=>Math.exp(6*(d-.5)*((s.n/9+(s.rect?0:.2))-.4))),t=w.reduce((a,b)=>a+b);let r=G.rng()*t,i=0;for(;i<w.length-1;i++){r-=w[i];if(r<0)break}return{s:SHP[i],c:Math.floor(G.rng()*5)}}
+function deal(){for(let i=0;i<30;i++){G.tray=[pick(),pick(),pick()];if(anyFit())break}
+if(S.smart&&G.mode!=='weekly'&&S.diff<.8&&fill()>.65&&!G.tray.some(p=>p.s.n<=2))G.tray[0]={s:SHP[Math.floor(G.rng()*2)],c:0};G.t=Date.now()}
+function newGame(mode,lv){if(mode==='weekly'){wkSync();if(S.wk.tries>=3)return say('No tournament attempts left this week');S.wk.tries++;save()}
+const rng=mode==='daily'?mul(seed(today())):mode==='weekly'?mul(seed('W'+wk())):Math.random,g=Array(N*N).fill(-1);
+if(mode==='daily'||mode==='level'){const k=mode==='daily'?6+Math.round(S.diff*14):Math.min(24,Math.floor((lv-1)/6));let i=0;while(i<k){const x=Math.floor(rng()*N*N);if(g[x]<0){g[x]=Math.floor(rng()*5);i++}}}
+G={mode,rng,g,tray:[],score:0,combo:0,maxCombo:0,moves:0,lines:0,cleared:0,over:false,stuck:false,won:false,res:null,hist:null,revived:false,heat:Array(N*N).fill(0),t:Date.now(),risk:0,high:false,hi:0,rec:0,think:0,missed:null,log:[],lv,goal:mode==='daily'?6:mode==='level'?goalL(lv):0};
+hammer=null;deal();ev('run_start',{mode});render()}
+function bestMove(){let b={k:-1};G.tray.forEach((p,i)=>{if(!p)return;for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(fits(p.s.m,r,c)){const t=G.g.slice();cellsOf(p.s.m).forEach(([y,x])=>t[(r+y)*N+c+x]=0);const k=full(t).n;if(k>b.k)b={k,i,r,c,n:p.s.n}}});return b}
+function place(i,r,c){const p=G.tray[i];if(!p)return;const best=bestMove(),f=fill();if(G.mode==='weekly')G.log.push([i,r,c]);
+G.hist={g:G.g.slice(),tray:G.tray.slice(),score:G.score,combo:G.combo,moves:G.moves,lines:G.lines,cleared:G.cleared,maxCombo:G.maxCombo};
+G.think+=Date.now()-G.t;if(f>.6)G.risk++;if(f>=.6&&!G.high){G.high=true;G.hi++}
+cellsOf(p.s.m).forEach(([y,x])=>{const j=(r+y)*N+c+x;G.g[j]=p.c;G.heat[j]++});G.tray[i]=null;G.moves++;G.score+=p.s.n;
+const fl=full(G.g),k=fl.n;
+if(k){fl.idx.forEach(j=>G.g[j]=-1);G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);G.lines+=k;G.cleared+=fl.idx.size;G.score+=Math.round(100*k*k*(1+.25*(G.combo-1)));say(G.combo>1?'Combo x'+G.combo+(k>1?' · '+k+' lines':''):k>1?k+' lines':'Line clear')}else G.combo=0;
+if(k)sfx.clear(k,G.combo);else sfx.place();if(G.high&&fill()<.45){G.high=false;G.rec++}
+if(best.k>k&&(!G.missed||best.k-k>G.missed.gap))G.missed={gap:best.k-k,k,best,mv:G.moves};
+ev('place',{k,combo:G.combo});
+if(G.tray.every(x=>!x))deal();else G.t=Date.now();
+if((G.mode==='daily'||G.mode==='level')&&G.lines>=G.goal)return finish(true);
+if(!anyFit()){G.stuck=true;sfx.over()}render()}
+const dl=()=>{const d=S.diff;return d<.3?'Gentle':d<.55?'Balanced':d<.8?'Challenging':'Expert'};
+const srate=()=>{const w=S.runs.slice(-10);return w.length?Math.round(w.filter(r=>r.ok).length/w.length*100):null};
+function adapt(){const w=S.runs.slice(-10);if(!S.smart||w.length<3){S.why=S.smart?'Collecting your first games before adjusting.':'Smart Difficulty is off. Pieces are dealt evenly.';return}
+const sr=w.filter(r=>r.ok).length/w.length,p=Math.round(sr*100);
+if(sr>.7){S.diff=Math.min(1,S.diff+.08);S.why='You reached 1,000 points in '+p+'% of recent runs, so difficulty rose slightly.'}
+else if(sr<.55){S.diff=Math.max(0,S.diff-.08);S.why='You reached 1,000 points in '+p+'% of recent runs, so difficulty eased slightly.'}
+else S.why='You are in the target band ('+p+'% success). Difficulty unchanged.'}
+function missions(){if(S.md!==today()){S.md=today();S.ms=MS.map(m=>({...m,p:0,c:0}));save()}}
+const mprog=(k,n)=>{missions();S.ms.forEach(m=>{if(m.k===k)m.p=Math.min(m.t,m.p+n)})};
+function finish(won){if(G.over)return;G.over=true;G.stuck=false;G.won=won;const m=Math.max(1,G.moves);
+let coins=Math.floor(G.score/50),xp=10+Math.floor(G.score/25),extra='';
+if(G.mode==='level'){coins=won?55+5*G.lv:0;xp=won?30+(G.lv>>1):5;if(won&&G.lv===S.lp)S.lp=Math.min(MAXL,S.lp+1);extra=won?'':'Jammed board: no coins this time.'}
+if(G.mode==='weekly'){wkSync();coins=0;xp=20;S.wk.best=Math.max(S.wk.best,G.score);S.wk.top.push(G.score);S.wk.top=S.wk.top.sort((a,b)=>b-a).slice(0,10);submitScore(G.score,G.log);extra='Weekly best: '+n$(S.wk.best)}
+if(G.mode==='free'){S.runs.push({score:G.score,combo:G.maxCombo,risk:G.risk/m,rec:G.hi?G.rec/G.hi:.5,eff:G.lines/m,ok:G.score>=1000});S.runs=S.runs.slice(-12);adapt()}
+else if(G.mode==='daily'&&won&&S.dd!==today()){S.dd=today();coins+=60;xp+=80;S.gems+=3;extra='Daily puzzle cleared: +60 coins, +3 gems, +80 XP'}
+S.games++;S.best=Math.max(S.best,G.score);S.coins+=coins;S.xp+=xp;S.sx+=xp;
+missions();mprog('blocks',G.cleared);mprog('games',1);if(G.maxCombo>=3)mprog('combo',1);
+ev('run_end',{mode:G.mode,score:G.score,moves:G.moves,lines:G.lines});G.res={coins,xp,extra,x2:false};save();(won?sfx.win:sfx.over)();render()}
+function dna(){const w=S.runs;if(!w.length)return null;const a=k=>w.reduce((s,r)=>s+r[k],0)/w.length,c=v=>Math.max(0,Math.min(100,Math.round(v)));
+const d={Skill:c(a('score')/30),Combo:c(a('combo')*25),Risk:c(a('risk')*160),Recovery:c(a('rec')*100),Efficiency:c(a('eff')*300)};
+return{d,arch:[['Strategist',d.Skill*.5+(100-d.Risk)*.5],['Combo Master',d.Combo],['Risk Taker',d.Risk],['Efficiency Expert',d.Efficiency]].sort((x,y)=>y[1]-x[1])[0][0]}}
+/* sound (Web Audio, no files) and haptics (vibration on supported phones) */
+let AC=null;
+function tone(f,d=.09,t='sine',v=.12,delay=0){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+delay;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d+.02)}catch(e){}}
+const buzz=p=>{if(S.hap&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+const sfx={place(){tone(300,.07,'triangle');buzz(8)},clear(k,c){for(let i=0;i<Math.min(3,k+1);i++)tone(440*Math.pow(1.122,Math.min(c,8)*2+i*4),.14,'sine',.14,i*.07);buzz(k>1?[20,30,20]:15)},over(){tone(220,.25,'sawtooth',.08);tone(165,.35,'sawtooth',.08,.18);buzz([40,40,80])},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.18,'sine',.14,i*.09));buzz([20,40,20,40,60])},reward(){tone(880,.1,'sine',.12);tone(1320,.14,'sine',.12,.08);buzz(12)},tap(){tone(500,.04,'square',.05)}};
+let LB=[];
+const modeLabel=()=>G.mode==='daily'?'Daily puzzle · '+G.lines+'/'+G.goal+' lines':G.mode==='level'?'Level '+G.lv+' · '+tn(G.lv)+' · '+G.lines+'/'+G.goal+' lines':G.mode==='weekly'?'Weekly tournament · attempt '+S.wk.tries+'/3':'Free play';
+function wkSync(){if(S.wk.id!==wk()){S.wk={id:wk(),tries:0,best:0,top:[],cl:[]};save()}}
+async function tok(){if(S.tok)return S.tok;S.tok=(await(await fetch(BW_API+'/auth/guest',{method:'POST'})).json()).token;save();return S.tok}
+const hdrs=async()=>({'content-type':'application/json',authorization:'Bearer '+await tok()});
+async function submitScore(score,moves){if(!BW_API)return;try{await fetch(BW_API+'/score',{method:'POST',headers:await hdrs(),body:JSON.stringify({week:wk(),moves,score,name:S.name})});loadTop()}catch(e){}}
+async function loadTop(){if(!BW_API)return;try{const j=await(await fetch(BW_API+'/top',{headers:await hdrs()})).json();LB=j.top||[];if(page==='daily')render()}catch(e){}}
+function pageLevels(){let o='<div class="lab">Journey · '+tn(S.lp)+' tier</div><h1>Levels</h1><p class="mute">Clear the line goal to unlock the next level. Goals grow from 3 lines to 52 and the board starts fuller as you climb. A jammed board saves no coins.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px">';
+for(let l=1;l<=MAXL;l++){const lock=l>S.lp;o+='<button class="btn" style="aspect-ratio:1;padding:0;'+(l===S.lp?'outline:2px solid var(--cy);':l<S.lp?'border-color:rgba(163,230,53,.5);':'')+(lock?'opacity:.3':'')+'" '+(lock?'disabled':'data-a="lv" data-v="'+l+'"')+'>'+l+'</button>'}return o+'</div>'}
+function weeklyHtml(){wkSync();const t=new Date(),l=Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()+8-(t.getUTCDay()||7))-Date.now(),left=3-S.wk.tries;
+let o='<h2>Weekly tournament</h2><div class="card"><div class="row sp"><div><b>Same pieces for everyone this week</b><div class="mute sm">Best of 3 attempts, no powerups. Ends in '+Math.floor(l/864e5)+'d '+Math.floor(l%864e5/36e5)+'h (Monday, UTC).</div></div><button class="btn pri" data-a="weekly"'+(left<=0?' disabled':'')+'>'+(left>0?'Play ('+left+' left)':'No attempts left')+'</button></div><div class="mute sm" style="margin-top:8px">Your best: '+n$(S.wk.best)+'</div>';
+o+=WT.map((w,i)=>'<div class="li"><span>'+n$(w[0])+' points</span><span class="mute sm">'+(w[1]?w[1]+' coins':'')+(w[2]?w[2]+' gems':'')+'</span><button class="btn" data-a="wclaim" data-v="'+i+'"'+(S.wk.best<w[0]||S.wk.cl.includes(i)?' disabled':'')+'>'+(S.wk.cl.includes(i)?'Claimed':'Claim')+'</button></div>').join('');
+const rows=(BW_API&&LB.length?LB.map(r=>[r.name,r.pts]):S.wk.top.map(s=>['You',s])).slice(0,10);
+return o+'<div class="lab" style="margin-top:12px">Top 10 this week</div>'+(rows.length?rows.map((r,i)=>'<div class="li"><span>#'+(i+1)+' '+String(r[0]).replace(/[<>&"]/g,'')+'</span><b>'+n$(r[1])+'</b></div>').join(''):'<div class="mute sm">Play an attempt to post a score.</div>')+'<p class="mute sm" style="margin:8px 0 0">'+(BW_API?'Leaderboard server connected.':'Only your own scores show until you connect the leaderboard server (server.mjs).')+'</p></div>'}
+/* simulated ads (rewarded-first). A real ad network replaces ad() */
+function ad(rewarded,cb){AD={rewarded,cb,left:3};clearInterval(adT);adT=setInterval(()=>{if(AD&&AD.left>0){AD.left--;overlay()}else clearInterval(adT)},1000);overlay()}
+function after(fn){S.inter++;const ok=!S.noads&&Date.now()-S.t0>864e5&&S.inter%3===0&&Date.now()-S.lastInter>9e4;if(ok){S.lastInter=Date.now();ad(false,fn)}else fn()}
+const col=i=>TH[S.theme].c[i];
+function hdr(){const pl=['play','levels','daily','season','shop','profile'];$('#hd').innerHTML='<a class="logo" href="#play"><i><b style="background:#22d3ee"></b><b style="background:#a78bfa"></b><b style="background:#f472b6"></b><b style="background:#a3e635"></b></i><span>BLOCKWAVE<small style="display:block;font-size:9px;letter-spacing:.2em;color:var(--mute);font-weight:600">BLOCK PUZZLE</small></span></a><nav>'+pl.map(p=>'<a href="#'+p+'" class="'+(p===page?'on':'')+'">'+p[0].toUpperCase()+p.slice(1)+'</a>').join('')+'</nav><div class="pills"><span class="pill" style="color:var(--am)">'+n$(S.coins)+' coins</span><span class="pill" style="color:var(--gm)">'+n$(S.gems)+' gems</span></div>'}
+function boardHtml(prev){const pv=new Set();if(prev)cellsOf(prev.p.s.m).forEach(([y,x])=>{const R=prev.r+y,C=prev.c+x;if(R>=0&&R<N&&C>=0&&C<N)pv.add(R*N+C)});
+return G.g.map((v,i)=>{const s=pv.has(i),c=s&&prev.ok?col(prev.p.c):v>=0?col(v):'';return'<div class="c'+(v>=0?' on':'')+(s?(prev.ok?' pv':' bad'):'')+'" data-i="'+i+'"'+(c?' style="--c:'+c+'"':'')+'></div>'}).join('')}
+const trayHtml=()=>G.tray.map((p,i)=>p?'<div class="pc" data-t="'+i+'" style="grid-template-columns:repeat('+p.s.m[0].length+',auto)">'+p.s.m.map(r=>r.map(v=>'<i class="'+(v?'':'e')+'" style="--c:'+col(p.c)+'"></i>').join('')).join('')+'</div>':'<div class="pc used"></div>').join('');
+function pagePlay(){if(!G)newGame('free');const sr=srate(),b=(k,l)=>'<button class="btn" data-a="'+k+'">'+l+' <span class="tag">'+(S.inv[k]>0?S.inv[k]:'Ad')+'</span></button>';
+return'<div class="col"><div class="hud"><div><div class="lab">'+modeLabel()+'</div><div class="big">'+n$(G.score)+'</div></div><div style="text-align:right"><span class="tag">Best '+n$(S.best)+'</span>'+(G.combo>1?' <span class="tag" style="color:var(--am)">Combo x'+G.combo+'</span>':'')+'</div></div><div id="board">'+boardHtml()+'</div><div class="tray" id="tray">'+trayHtml()+'</div><div class="pu">'+b('undo','Undo')+b('hammer',hammer?'Tap a block':'Hammer')+b('shuffle','Shuffle')+'</div><div class="row"><button class="btn" data-a="new">Free play</button><button class="btn pri" data-a="lv" data-v="'+S.lp+'">Level '+S.lp+'</button><button class="btn" data-a="daily">Daily puzzle</button></div>'+
+'<div class="card" style="width:var(--bw)"><div class="row sp"><span class="lab">Smart Difficulty</span><button class="btn" data-a="smart">'+(S.smart?'On':'Off')+'</button></div><div class="row sp" style="margin-top:6px"><b style="font-size:20px">'+dl()+'</b><span class="mute sm">'+(sr===null?'Success rate: not enough games':'Success rate: '+sr+'% (target 55 to 70%)')+'</span></div><p class="mute sm" style="margin:6px 0 0">'+S.why+'</p></div></div>'}
+function pageDaily(){missions();const y=new Date(Date.now()-864e5).toISOString().slice(0,10),y2=new Date(Date.now()-2*864e5).toISOString().slice(0,10);
+let can=S.last!==today(),n=1,gr=false;if(can){if(S.last===y)n=S.streak+1;else if(S.last===y2&&S.grace!==wk()){n=S.streak+1;gr=true}}else n=S.streak;
+const r=DAYC[(n-1)%7],g=n%7===0?5:0;
+let o='<div class="lab">Come back tomorrow</div><h1>Daily</h1><div class="card"><div class="row sp"><div><b>Day '+n+' streak reward</b><div class="mute sm">'+r+' coins'+(g?' + '+g+' gems':'')+(gr?' · grace day will keep your streak':'')+'. One free grace day per week.</div></div><div class="row"><button class="btn pri" data-a="claim" data-v="1"'+(can?'':' disabled')+'>'+(can?'Claim':'Claimed')+'</button><button class="btn" data-a="claim" data-v="2"'+(can?'':' disabled')+'>x2 (ad)</button></div></div></div>';
+o+='<h2>Daily puzzle</h2><div class="card row sp"><div><b>Clear 6 lines</b><div class="mute sm">Same seeded pieces all day, pre-filled to your skill level. '+(S.dd===today()?'Cleared today.':'Reward: 60 coins, 3 gems, 80 XP.')+'</div></div><button class="btn pri" data-a="daily">Play</button></div><h2>Missions</h2><div class="grid">';
+S.ms.forEach((m,i)=>{o+='<div class="card"><b>'+m.l+'</b><div class="bar2"><div style="width:'+m.p/m.t*100+'%"></div></div><div class="mute sm">'+m.p+' / '+m.t+' · '+m.r+' coins, '+m.xp+' XP</div><button class="btn w" style="margin-top:8px" data-a="mission" data-v="'+i+'"'+(m.p<m.t||m.c===1?' disabled':'')+'>'+(m.c===1?'Claimed':m.p>=m.t?'Claim':'In progress')+'</button></div>'});
+return o+'</div>'+weeklyHtml()}
+function pageSeason(){const t=Math.min(TIERS,Math.floor(S.sx/XPT)),left=Math.max(0,Math.ceil((S.t0+42*864e5-Date.now())/864e5));
+let o='<div class="lab">Season 1 · ends in '+left+' days</div><h1>Space Season</h1><div class="card"><div class="row sp"><b>Tier '+t+' of '+TIERS+'</b><span class="mute sm">'+(S.sx%XPT)+' / '+XPT+' XP to next</span></div><div class="bar2"><div style="width:'+(t>=TIERS?100:S.sx%XPT/XPT*100)+'%"></div></div><div class="row sp"><span class="mute sm">Free track for everyone. Premium adds gems and the Space theme. Nothing here makes the game easier.</span><button class="btn pri" data-a="pass"'+(S.pass?' disabled':'')+'>'+(S.pass?'Premium active':'Get premium $4.99 (test)')+'</button></div></div>';
+for(let i=1;i<=TIERS;i++){const f=40,fg=i%5===0?3:0,pg=i===5?'Space theme':i%5===0?'8 gems':'2 gems',reached=i<=t;
+o+='<div class="li"><b>Tier '+i+'</b><span class="mute sm">Free: '+f+' coins'+(fg?' + '+fg+' gems':'')+'</span><button class="btn" data-a="tier" data-v="f'+i+'"'+(!reached||S.pc.f.includes(i)?' disabled':'')+'>'+(S.pc.f.includes(i)?'Claimed':'Claim')+'</button><span class="mute sm">Premium: '+pg+'</span><button class="btn" data-a="tier" data-v="p'+i+'"'+(!reached||!S.pass||S.pc.p.includes(i)?' disabled':'')+'>'+(S.pc.p.includes(i)?'Claimed':'Claim')+'</button></div>'}
+return o}
+function pageShop(){let o='<h1>Shop</h1><p class="mute">Themes are cosmetic only. Purchases are free test purchases in this preview.</p><h2>Themes</h2><div class="grid">';
+for(const k in TH){const s=TH[k],own=S.owned.includes(k);o+='<div class="card"><b>'+s.n+'</b><div class="sw">'+s.c.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><button class="btn w" data-a="theme" data-v="'+k+'"'+(S.theme===k||(s.pass&&!own)?' disabled':'')+'>'+(S.theme===k?'Equipped':own?'Equip':s.pass?'Season premium reward':s.p?'Buy '+s.p+' coins':'Buy '+s.g+' gems')+'</button></div>'}
+o+='</div><h2>Power-ups</h2><div class="grid">';for(const k in PU)o+='<div class="card row sp"><div><b>'+k[0].toUpperCase()+k.slice(1)+'</b> <span class="tag">'+S.inv[k]+'</span></div><button class="btn" data-a="inv" data-v="'+k+'"'+(S.coins<PU[k]?' disabled':'')+'>'+PU[k]+' coins</button></div>';
+return o+'</div><h2>Remove ads</h2><div class="card row sp"><div><b>No interstitials</b><div class="mute sm">Rewarded ads stay optional.</div></div><button class="btn pri" data-a="noads"'+(S.noads?' disabled':'')+'>'+(S.noads?'Owned':'$3.99 (test)')+'</button></div>'}
+function pageProfile(){const d=dna();let o='<h1>Profile</h1><div class="card"><div class="row sp"><b>Level '+lvl()+'</b><span class="mute sm">'+(S.xp%200)+' / 200 XP</span></div><div class="bar2"><div style="width:'+S.xp%200/2+'%"></div></div><div class="mute sm">Best '+n$(S.best)+' · Games '+S.games+' · Streak '+S.streak+'</div></div><h2>Player DNA</h2><div class="card">';
+if(!d)o+='<span class="mute">Play a few games to build your profile.</span>';else{o+='<b style="font-size:20px">'+(S.runs.length>=5?'The '+d.arch:'Archetype unlocks after 5 games')+'</b>'+Object.entries(d.d).map(([k,v])=>'<div class="row sp" style="margin-top:8px"><span>'+k+'</span><span class="mute">'+v+'</span></div><div class="bar2" style="margin:2px 0"><div style="width:'+v+'%"></div></div>').join('')}
+return o+'</div><h2>Fair play charter</h2><div class="card mute sm">Difficulty adapts to you and always tells you why. You can turn Smart Difficulty off on the Play page. Rewarded ads are always optional. Timers are real. No loot boxes, no streak extortion, nothing sold that wins for you. Your data stays on this device ('+S.ev.length+' events stored).<div class="row" style="margin-top:10px"><button class="btn" data-a="snd">Sound: '+(S.snd?'On':'Off')+'</button><button class="btn" data-a="hap">Haptics: '+(S.hap?'On':'Off')+'</button><button class="btn" data-a="reset">Reset all progress</button></div></div>'}
+function overlay(){let o='';
+if(AD){const r=AD.rewarded,l=AD.left;o='<div class="ov"><div class="card"><div class="lab">Ad preview · placeholder</div><div class="adbox"><b>Your ad appears here</b><div class="sm">A real ad network replaces this slot</div></div><div class="row" style="justify-content:center"><button class="btn pri" data-a="adx"'+(l>0?' disabled':'')+'>'+(l>0?(r?'Reward in ':'Skip in ')+l+'s':r?'Claim reward':'Close')+'</button>'+(r?'<button class="btn" data-a="adno">Close</button>':'')+'</div></div></div>'}
+else if(G&&G.stuck&&!G.over)o='<div class="ov"><div class="card"><div class="big" style="margin-bottom:6px">No moves left</div><p class="mute">Score '+n$(G.score)+'</p><div class="row" style="justify-content:center"><button class="btn pri" data-a="cont"'+(G.revived||G.mode==='weekly'?' disabled':'')+'>Continue (watch ad)</button><button class="btn" data-a="end">End run</button></div></div></div>';
+else if(G&&G.over&&G.res){const r=G.res,mx=Math.max(1,...G.heat),m=G.missed;o='<div class="ov"><div class="card"><div class="lab">'+(G.mode==='level'?(G.won?'Level '+G.lv+' cleared':'Jammed board'):G.won?'Puzzle cleared':'Run over')+'</div><div class="big">'+n$(G.score)+'</div><p class="mute">+'+r.coins+' coins · +'+r.xp+' XP'+(r.extra?'<br>'+r.extra:'')+'</p>'+
+'<div class="li" style="display:block;text-align:left"><div class="lab">Coach</div>'+(m&&m.gap>0?'<div class="sm">Move '+m.mv+': a '+m.best.n+'-block piece at row '+(m.best.r+1)+', column '+(m.best.c+1)+' would have cleared '+m.best.k+' line'+(m.best.k>1?'s':'')+'. You cleared '+m.k+'.</div>':'<div class="sm">No missed line clears this run. Nice reading of the board.</div>')+'</div>'+
+'<div class="lab" style="margin-top:10px">Your placements</div><div class="heat">'+G.heat.map(h=>'<i style="--a:'+(h/mx*.9+.05).toFixed(2)+'"></i>').join('')+'</div>'+
+'<div class="row" style="justify-content:center"><button class="btn" data-a="x2"'+(r.x2||!r.coins?' disabled':'')+'>Double coins (watch ad)</button>'+(G.mode==='level'&&G.won?'<button class="btn pri" data-a="nextlv">Next level</button>':'')+'<button class="btn" data-a="again">Play again</button></div></div></div>'}
+$('#ov').innerHTML=o}
+function render(){hdr();$('#app').innerHTML=({play:pagePlay,levels:pageLevels,daily:pageDaily,season:pageSeason,shop:pageShop,profile:pageProfile}[page]||pagePlay)();overlay()}
+function route(){const h=location.hash.slice(1);page=['play','levels','daily','season','shop','profile'].includes(h)?h:'play';render()}
+/* drag and drop */
+const cs=()=>$('#board').getBoundingClientRect().width/N;
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('.pc[data-t]');if(!el||!G||G.over||G.stuck||drag||AD)return;const i=+el.dataset.t,p=G.tray[i];if(!p)return;
+const c=cs(),g=document.createElement('div');g.className='ghost';g.style.gridTemplateColumns='repeat('+p.s.m[0].length+','+c+'px)';
+g.innerHTML=p.s.m.map(r=>r.map(v=>'<i class="'+(v?'':'e')+'" style="--c:'+col(p.c)+';width:'+(c-3)+'px;height:'+(c-3)+'px"></i>').join('')).join('');
+document.body.appendChild(g);el.classList.add('lift');drag={i,p,g,el,c,r:-9,cc:-9,ok:false};e.preventDefault();mv(e)});
+function mv(e){if(!drag)return;const{g,p,c}=drag,w=p.s.m[0].length*c,h=p.s.m.length*c,x=e.clientX-w/2,y=e.clientY-h/2-(e.pointerType==='touch'?c*1.8:0),b=$('#board').getBoundingClientRect();
+g.style.transform='translate('+x+'px,'+y+'px)';drag.cc=Math.round((x-b.left)/c);drag.r=Math.round((y-b.top)/c);drag.ok=fits(p.s.m,drag.r,drag.cc);$('#board').innerHTML=boardHtml({p,r:drag.r,c:drag.cc,ok:drag.ok})}
+function up(){if(!drag)return;const d=drag;drag=null;d.g.remove();d.el.classList.remove('lift');if(d.ok)place(d.i,d.r,d.cc);else render()}
+addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+function undo(){if(!G||!G.hist||G.over)return say('Nothing to undo');Object.assign(G,G.hist);G.hist=null;G.stuck=false;render()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-i]');if(!t)return;const d=t.dataset;if(d.a)sfx.tap();
+if(d.i!==undefined){if(hammer&&G&&!G.over&&G.g[+d.i]>=0){G.g[+d.i]=-1;if(hammer==='inv')S.inv.hammer--;hammer=null;save();render()}return}
+if(G&&G.mode==='weekly'&&['undo','hammer','shuffle','cont'].includes(d.a))return say('Powerups and continues are off in the tournament');
+switch(d.a){
+case'new':newGame('free');break;
+case'daily':location.hash='#play';newGame('daily');break;
+case'smart':S.smart=!S.smart;adapt();save();render();break;
+case'undo':if(S.inv.undo>0){S.inv.undo--;save();undo()}else ad(true,undo);break;
+case'hammer':if(S.inv.hammer>0){hammer='inv';say('Tap a block to remove it');render()}else ad(true,()=>{hammer='ad';say('Tap a block to remove it')});break;
+case'shuffle':{const f=()=>{deal();G.stuck=!anyFit();render()};if(S.inv.shuffle>0){S.inv.shuffle--;save();f()}else ad(true,f);break}
+case'cont':ad(true,()=>{G.revived=true;G.stuck=false;for(let i=N*4;i<N*6;i++)G.g[i]=-1;deal();render()});break;
+case'end':finish(false);break;
+case'x2':ad(true,()=>{G.res.x2=true;gain('coins',G.res.coins)});break;
+case'again':{const m=G.mode,l=G.lv;after(()=>newGame(m,l));break}
+case'nextlv':{const l=Math.min(MAXL,G.lv+1);after(()=>newGame('level',l));break}
+case'lv':location.hash='#play';newGame('level',+d.v);break;
+case'weekly':location.hash='#play';newGame('weekly');break;
+case'wclaim':{wkSync();const t=WT[+d.v];if(S.wk.best>=t[0]&&!S.wk.cl.includes(+d.v)){S.wk.cl.push(+d.v);S.coins+=t[1];S.gems+=t[2];save();render()}break}
+case'adx':{const a=AD;AD=null;clearInterval(adT);a&&a.cb&&a.cb();render();break}
+case'adno':AD=null;clearInterval(adT);render();break;
+case'claim':{sfx.reward();const m=+d.v,c=()=>{let n=1,y=new Date(Date.now()-864e5).toISOString().slice(0,10),y2=new Date(Date.now()-2*864e5).toISOString().slice(0,10);if(S.last===y)n=S.streak+1;else if(S.last===y2&&S.grace!==wk()){n=S.streak+1;S.grace=wk()}
+S.streak=n;S.last=today();S.coins+=DAYC[(n-1)%7]*m;if(n%7===0)S.gems+=5*m;save();render()};if(m===2)ad(true,c);else c();break}
+case'mission':{const m=S.ms[+d.v];if(m.p>=m.t&&!m.c){sfx.reward();m.c=1;S.coins+=m.r;S.xp+=m.xp;S.sx+=m.xp;save();render()}break}
+case'tier':{sfx.reward();const f=d.v[0]==='f',i=+d.v.slice(1);if(f){if(!S.pc.f.includes(i)){S.pc.f.push(i);S.coins+=40;if(i%5===0)S.gems+=3}}else if(S.pass&&!S.pc.p.includes(i)){S.pc.p.push(i);if(i===5)S.owned.push('space');else S.gems+=i%5===0?8:2}save();render();break}
+case'pass':S.pass=true;save();say('Premium active (test purchase)');render();break;
+case'theme':{const k=d.v,s=TH[k];if(!S.owned.includes(k)){const cur=s.p?'coins':'gems',cost=s.p||s.g;if(S[cur]<cost)return say('Not enough '+cur);S[cur]-=cost;S.owned.push(k)}S.theme=k;save();render();break}
+case'inv':if(S.coins>=PU[d.v]){S.coins-=PU[d.v];S.inv[d.v]++;save();render()}break;
+case'noads':S.noads=true;save();say('Ads removed (test purchase)');render();break;
+case'snd':S.snd=!S.snd;save();render();if(S.snd)sfx.reward();break;
+case'hap':S.hap=!S.hap;save();render();buzz(20);break;
+case'reset':if(confirm('Reset all progress?')){S=def();S.t0=Date.now();G=null;save();render()}break}});
+addEventListener('hashchange',route);if(!S.t0){S.t0=Date.now();save()}route();
+</script></body></html>

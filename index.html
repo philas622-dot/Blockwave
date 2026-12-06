@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blockwave</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="hud">
+    <div class="stat"><span class="lab">Points</span><b id="points">0</b></div>
+    <div class="stat"><span class="lab">Best</span><b id="best">0</b></div>
+    <div class="stat"><span class="lab">Diamonds</span>
+      <span class="gemrow"><svg class="gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9z"/></svg><b id="diamonds">0</b></span></div>
+  </header>
+  <div id="board" class="board" role="grid" aria-label="Game board"></div>
+  <div id="tray" class="tray" aria-label="Pieces"></div>
+  <p id="msg" class="msg" role="status" aria-live="polite">Drag a piece onto the board. A row clears when it holds exactly 6 blocks.</p>
+  <div class="actions">
+    <button id="adBtn" class="btn">Watch ad: +5 diamonds</button>
+    <button id="shuffleBtn" class="btn">Shuffle pieces (3 diamonds)</button>
+    <button id="newBtn" class="btn">New game</button>
+  </div>
+</main>
+
+<section id="start" class="ov">
+  <div class="card">
+    <div class="logo"><i></i><i></i><i></i><i></i></div>
+    <h1>BLOCKWAVE</h1>
+    <p class="mute">Drag blocks onto the 8x8 grid. Fill a row with exactly 6 blocks to clear it and score a point.</p>
+    <button id="playBtn" class="btn pri">Play</button>
+  </div>
+</section>
+
+<section id="end" class="ov" hidden>
+  <div class="card">
+    <div class="lab">No moves left</div>
+    <div class="big" id="finalPoints">0</div>
+    <p class="mute">points this run</p>
+    <button id="reviveBtn" class="btn">Watch ad to revive</button>
+    <button id="againBtn" class="btn pri">Play again</button>
+  </div>
+</section>
+
+<section id="ad" class="ov" hidden>
+  <div class="card">
+    <div class="lab">Ad simulation</div>
+    <div class="adbox"><b id="adTitle">Ad</b><span>A real ad network replaces this later</span></div>
+    <p id="adLeft" class="mute">Reward in 3s</p>
+    <button id="adClose" class="btn">Close (no reward)</button>
+  </div>
+</section>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+:root{--bg:#06060d;--ink:#fff;--mute:rgba(255,255,255,.55);--line:rgba(255,255,255,.1);--card:rgba(255,255,255,.05);--cy:#22d3ee;--gem:#67e8f9;
+  --board:min(92vw,440px);--cell:calc(var(--board)/8);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(700px 420px at 85% -5%,rgba(124,58,237,.25),transparent),radial-gradient(600px 400px at 0 100%,rgba(20,184,166,.12),transparent),var(--bg);
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior:none}
+.app{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0 28px}
+.hud{width:var(--board);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 12px}
+.lab{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.stat b{font-size:22px;font-variant-numeric:tabular-nums}
+.gemrow{display:flex;align-items:center;gap:6px}.gem{width:18px;height:18px;fill:none;stroke:var(--gem);stroke-width:2;stroke-linejoin:round}
+.board{width:var(--board);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03);overflow:hidden;touch-action:none}
+.cell{position:relative}
+.cell::after{content:"";position:absolute;inset:2px;border-radius:6px;background:rgba(255,255,255,.05)}
+.cell.on::after{background:var(--c);box-shadow:0 0 12px -2px var(--c),inset 0 0 0 1px rgba(255,255,255,.25)}
+.cell.pv::after{background:var(--c);opacity:.55;outline:2px solid rgba(255,255,255,.5)}
+.cell.bad::after{background:rgba(244,63,94,.4)}
+.tray{width:var(--board);display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.piece{height:calc(var(--cell)*2.1);border:1px solid var(--line);background:var(--card);border-radius:16px;display:grid;place-content:center;gap:2px;touch-action:none;cursor:grab;user-select:none}
+.piece.used{opacity:.2;pointer-events:none}.piece.lift{opacity:.35}
+.piece i{width:calc(var(--cell)*.5);height:calc(var(--cell)*.5);border-radius:4px;background:var(--c);box-shadow:0 0 8px -2px var(--c)}
+.piece i.e{visibility:hidden}
+.ghost{position:fixed;left:0;top:0;display:grid;pointer-events:none;z-index:30;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.ghost i{margin:2px;border-radius:6px;background:var(--c);box-shadow:0 0 12px -2px var(--c)}
+.ghost i.e{visibility:hidden}
+.msg{width:var(--board);margin:0;text-align:center;color:var(--mute);font-size:13px;min-height:2.6em}
+.actions{width:var(--board);display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn{font:inherit;font-weight:700;font-size:13px;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:rgba(255,255,255,.35)}.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:linear-gradient(135deg,#7c3aed,#a855f7);border:0;box-shadow:0 6px 20px -6px rgba(124,58,237,.7)}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(6,6,13,.85);backdrop-filter:blur(6px)}
+.card{width:100%;max-width:340px;text-align:center;display:grid;gap:12px;border:1px solid var(--line);background:#10101c;border-radius:20px;padding:22px}
+.card h1{margin:0;font-size:28px;letter-spacing:.04em}.mute{color:var(--mute);margin:0}
+.big{font-size:44px;font-weight:800;line-height:1}
+.logo{display:grid;grid-template-columns:repeat(2,14px);gap:4px;justify-content:center}
+.logo i{width:14px;height:14px;border-radius:4px}
+.logo i:nth-child(1){background:#22d3ee}.logo i:nth-child(2){background:#a78bfa}.logo i:nth-child(3){background:#f472b6}.logo i:nth-child(4){background:#a3e635}
+.adbox{display:grid;gap:4px;padding:28px 10px;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#ec4899)}
+.adbox span{font-size:12px;opacity:.85}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
