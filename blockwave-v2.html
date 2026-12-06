@@ -57,7 +57,7 @@ const SHP=[['1'],['11'],['111'],['1111'],['11111'],['1','1'],['1','1','1'],['1',
 const MS=[{k:'blocks',l:'Clear 40 blocks',t:40,xp:60,r:30},{k:'combo',l:'Make a 3x combo',t:1,xp:60,r:30},{k:'games',l:'Play 3 games',t:3,xp:40,r:20}];
 const DAYC=[30,40,50,60,80,100,150],TIERS=20,XPT=120,PU={undo:60,hammer:80,shuffle:70};
 const TN=['Rookie','Apprentice','Adept','Expert','Master','Champion','Legend','Mythic'],tn=l=>TN[Math.min(7,(l-1)/50|0)],goalL=l=>Math.min(52,3+((l-1)/8|0)),MAXL=400,WT=[[1500,100,0],[3000,0,5],[5000,0,10]];
-const BW_API=''; // set to your leaderboard server URL (see server.mjs). Published previews cannot call out.
+const BW_API='http://localhost:3000'; // set to your leaderboard server URL (see server.mjs). Published previews cannot call out.
 const def=()=>({coins:120,gems:10,xp:0,sx:0,theme:'neon',owned:['neon'],inv:{undo:2,hammer:1,shuffle:1},best:0,games:0,noads:false,pass:false,pc:{f:[],p:[]},t0:0,streak:0,last:'',grace:'',runs:[],diff:.5,smart:true,why:'Starting at Balanced. It adapts after your first games.',ev:[],md:'',ms:[],dd:'',inter:0,lastInter:0,snd:true,hap:true,tok:'',name:'Player'+(100+Math.floor(Math.random()*900)),lp:1,wk:{id:'',tries:0,best:0,top:[],cl:[]}});
 function load(){try{const r=localStorage.getItem(K);if(r)return Object.assign(def(),JSON.parse(r))}catch(e){}return def()}
 let S=load(),G=null,drag=null,AD=null,adT=null,page='play',hammer=null;
