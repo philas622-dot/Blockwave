@@ -6,6 +6,7 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { replay } from './replay.mjs';
+import db from './db.mjs';
 
 const PORT = process.env.PORT || 3000;
 const SECRET = process.env.BW_SECRET;
