@@ -20,3 +20,20 @@ CREATE TABLE IF NOT EXISTS tournament_attempts (
 `);
 
 export default db;
+export function getAttempts(week, userId) {
+  const row = db.prepare(`
+    SELECT attemptsUsed
+    FROM tournament_attempts
+    WHERE week = ? AND userId = ?
+  `).get(week, userId);
+
+  return row ? row.attemptsUsed : 0;
+}
+
+export function setAttempts(week, userId, value) {
+  db.prepare(`
+    INSERT OR REPLACE INTO tournament_attempts
+    (week, userId, attemptsUsed)
+    VALUES (?, ?, ?)
+  `).run(week, userId, value);
+}

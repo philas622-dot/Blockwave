@@ -6,7 +6,7 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { replay } from './replay.mjs';
-import db from './db.mjs';
+import db, { getAttempts, setAttempts } from './db.mjs';
 
 const PORT = process.env.PORT || 3000;
 const SECRET = process.env.BW_SECRET;
@@ -92,10 +92,14 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/score') { // weekly tournament: verified by replay
       const week = weekKey(), ak = uid + week, name = String(b.name || 'Player').replace(/[^\w .-]/g, '').slice(0, 20) || 'Player';
       if (b.week !== week) return send(res, 400, { error: 'wrong_week' });
-      if ((attempts.get(ak) || 0) >= 3) return send(res, 429, { error: 'no_attempts_left' });
+      if (getAttempts(week, uid) >= 3) return send(res, 429, { error: 'no_attempts_left' });
       const r = replay(week, b.moves);
       if (!r || r.score !== b.score) return send(res, 400, { error: 'score_not_verified' });
-      attempts.set(ak, (attempts.get(ak) || 0) + 1);
+      setAttempts(
+  week,
+  uid,
+  getAttempts(week, uid) + 1
+);
       const board = boards.get(week) ?? boards.set(week, new Map()).get(week), cur = board.get(uid);
       if (!cur || r.score > cur.pts) board.set(uid, { name, pts: r.score });
       return send(res, 200, { ok: true, pts: r.score });
