@@ -17,6 +17,15 @@ CREATE TABLE IF NOT EXISTS tournament_attempts (
     attemptsUsed INTEGER NOT NULL,
     PRIMARY KEY (week, userId)
 );
+
+CREATE TABLE IF NOT EXISTS profiles (
+    userId TEXT PRIMARY KEY,
+    playerName TEXT NOT NULL,
+    coins INTEGER NOT NULL DEFAULT 120,
+    gems INTEGER NOT NULL DEFAULT 10,
+    xp INTEGER NOT NULL DEFAULT 0,
+    level INTEGER NOT NULL DEFAULT 1
+);
 `);
 
 export default db;
@@ -54,4 +63,22 @@ export function getTopScores(week) {
     ORDER BY score DESC
     LIMIT 10
   `).all(week);
+}
+
+export function getProfile(userId) {
+  return db.prepare(`
+    SELECT *
+    FROM profiles
+    WHERE userId = ?
+  `).get(userId);
+}
+
+export function createProfile(userId, playerName) {
+  db.prepare(`
+    INSERT OR IGNORE INTO profiles
+    (userId, playerName)
+    VALUES (?, ?)
+  `).run(userId, playerName);
+
+  return getProfile(userId);
 }

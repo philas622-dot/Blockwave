@@ -10,7 +10,9 @@ import db, {
   getAttempts,
   setAttempts,
   saveScore,
-  getTopScores
+  getTopScores,
+  getProfile,
+  createProfile
 } from './db.mjs';
 
 const PORT = process.env.PORT || 3000;
@@ -63,11 +65,19 @@ http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x'), ip = req.socket.remoteAddress;
     if (limited('ip:' + ip, 120)) return send(res, 429, { error: 'slow_down' });
 
-    if (req.method === 'POST' && url.pathname === '/auth/guest') { // limit guest creation per IP
-      if (limited('guest:' + ip, 5)) return send(res, 429, { error: 'slow_down' });
-      const uid = crypto.randomUUID();
-      return send(res, 200, { uid, token: makeToken(uid) });
-    }
+    if (req.method === 'POST' && url.pathname === '/auth/guest') {
+    const uid = crypto.randomUUID();
+
+    createProfile(
+        uid,
+        'Player'
+    );
+
+    return send(res, 200, {
+        uid,
+        token: sign(uid)
+    });
+}
     if (req.method === 'GET' && url.pathname === '/ads/ssv') { // your ad network's reward callback URL
       if (!(await verifySsv(url))) return send(res, 403, { error: 'bad_signature' });
       const tx = url.searchParams.get('transaction_id'), n = nonces.get(url.searchParams.get('custom_data'));
