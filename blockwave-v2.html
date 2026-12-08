@@ -79,7 +79,7 @@ function full(g){const idx=new Set();let n=0;for(let a=0;a<N;a++){let r=true,c=t
 function pick(){const d=G.mode==='level'?Math.min(1,.25+G.lv/450):G.mode==='weekly'?.5:S.smart?S.diff:.5,w=SHP.map(s=>Math.exp(6*(d-.5)*((s.n/9+(s.rect?0:.2))-.4))),t=w.reduce((a,b)=>a+b);let r=G.rng()*t,i=0;for(;i<w.length-1;i++){r-=w[i];if(r<0)break}return{s:SHP[i],c:Math.floor(G.rng()*5)}}
 function deal(){for(let i=0;i<30;i++){G.tray=[pick(),pick(),pick()];if(anyFit())break}
 if(S.smart&&G.mode!=='weekly'&&S.diff<.8&&fill()>.65&&!G.tray.some(p=>p.s.n<=2))G.tray[0]={s:SHP[Math.floor(G.rng()*2)],c:0};G.t=Date.now()}
-function newGame(mode,lv){if(mode==='weekly'){wkSync();if(S.wk.tries>=3)return say('No tournament attempts left this week');S.wk.tries++;save()}
+function newGame(mode,lv){if(mode==='weekly'){wkSync();if(WTSTATE.remaining<=0)return say('No tournament attempts left this week')}
 const rng=mode==='daily'?mul(seed(today())):mode==='weekly'?mul(seed('W'+wk())):Math.random,g=Array(N*N).fill(-1);
 if(mode==='daily'||mode==='level'){const k=mode==='daily'?6+Math.round(S.diff*14):Math.min(24,Math.floor((lv-1)/6));let i=0;while(i<k){const x=Math.floor(rng()*N*N);if(g[x]<0){g[x]=Math.floor(rng()*5);i++}}}
 G={mode,rng,g,tray:[],score:0,combo:0,maxCombo:0,moves:0,lines:0,cleared:0,over:false,stuck:false,won:false,res:null,hist:null,revived:false,heat:Array(N*N).fill(0),t:Date.now(),risk:0,high:false,hi:0,rec:0,think:0,missed:null,log:[],lv,goal:mode==='daily'?6:mode==='level'?goalL(lv):0};
@@ -124,15 +124,37 @@ function tone(f,d=.09,t='sine',v=.12,delay=0){if(!S.snd)return;try{AC=AC||new(wi
 const buzz=p=>{if(S.hap&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
 const sfx={place(){tone(300,.07,'triangle');buzz(8)},clear(k,c){for(let i=0;i<Math.min(3,k+1);i++)tone(440*Math.pow(1.122,Math.min(c,8)*2+i*4),.14,'sine',.14,i*.07);buzz(k>1?[20,30,20]:15)},over(){tone(220,.25,'sawtooth',.08);tone(165,.35,'sawtooth',.08,.18);buzz([40,40,80])},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.18,'sine',.14,i*.09));buzz([20,40,20,40,60])},reward(){tone(880,.1,'sine',.12);tone(1320,.14,'sine',.12,.08);buzz(12)},tap(){tone(500,.04,'square',.05)}};
 let LB=[];
-const modeLabel=()=>G.mode==='daily'?'Daily puzzle · '+G.lines+'/'+G.goal+' lines':G.mode==='level'?'Level '+G.lv+' · '+tn(G.lv)+' · '+G.lines+'/'+G.goal+' lines':G.mode==='weekly'?'Weekly tournament · attempt '+S.wk.tries+'/3':'Free play';
+let WTSTATE={used:0,remaining:3};
+const modeLabel=()=>G.mode==='daily'?'Daily puzzle · '+G.lines+'/'+G.goal+' lines':G.mode==='level'?'Level '+G.lv+' · '+tn(G.lv)+' · '+G.lines+'/'+G.goal+' lines':G.mode==='weekly'?'Weekly tournament · attempt '+WTSTATE.used+'/3':'Free play';
 function wkSync(){if(S.wk.id!==wk()){S.wk={id:wk(),tries:0,best:0,top:[],cl:[]};save()}}
 async function tok(){if(S.tok)return S.tok;S.tok=(await(await fetch(BW_API+'/auth/guest',{method:'POST'})).json()).token;save();return S.tok}
 const hdrs=async()=>({'content-type':'application/json',authorization:'Bearer '+await tok()});
-async function submitScore(score,moves){if(!BW_API)return;try{await fetch(BW_API+'/score',{method:'POST',headers:await hdrs(),body:JSON.stringify({week:wk(),moves,score,name:S.name})});loadTop()}catch(e){}}
+async function submitScore(score,moves){if(!BW_API)return;try{await fetch(BW_API+'/score',{method:'POST',headers:await hdrs(),body:JSON.stringify({week:wk(),moves,score,name:S.name})});loadTop();
+loadAttempts();}catch(e){}}
 async function loadTop(){if(!BW_API)return;try{const j=await(await fetch(BW_API+'/top',{headers:await hdrs()})).json();LB=j.top||[];if(page==='daily')render()}catch(e){}}
+async function loadAttempts(){
+  if(!BW_API) return;
+
+  try{
+    const j = await (
+      await fetch(
+        BW_API + '/attempts',
+        {
+          headers: await hdrs()
+        }
+      )
+    ).json();
+
+    WTSTATE = j;
+
+    if(page === 'daily')
+      render();
+
+  }catch(e){}
+}
 function pageLevels(){let o='<div class="lab">Journey · '+tn(S.lp)+' tier</div><h1>Levels</h1><p class="mute">Clear the line goal to unlock the next level. Goals grow from 3 lines to 52 and the board starts fuller as you climb. A jammed board saves no coins.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px">';
 for(let l=1;l<=MAXL;l++){const lock=l>S.lp;o+='<button class="btn" style="aspect-ratio:1;padding:0;'+(l===S.lp?'outline:2px solid var(--cy);':l<S.lp?'border-color:rgba(163,230,53,.5);':'')+(lock?'opacity:.3':'')+'" '+(lock?'disabled':'data-a="lv" data-v="'+l+'"')+'>'+l+'</button>'}return o+'</div>'}
-function weeklyHtml(){wkSync();const t=new Date(),l=Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()+8-(t.getUTCDay()||7))-Date.now(),left=3-S.wk.tries;
+function weeklyHtml(){wkSync();const t=new Date(),l=Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()+8-(t.getUTCDay()||7))-Date.now(),left=WTSTATE.remaining;
 let o='<h2>Weekly tournament</h2><div class="card"><div class="row sp"><div><b>Same pieces for everyone this week</b><div class="mute sm">Best of 3 attempts, no powerups. Ends in '+Math.floor(l/864e5)+'d '+Math.floor(l%864e5/36e5)+'h (Monday, UTC).</div></div><button class="btn pri" data-a="weekly"'+(left<=0?' disabled':'')+'>'+(left>0?'Play ('+left+' left)':'No attempts left')+'</button></div><div class="mute sm" style="margin-top:8px">Your best: '+n$(S.wk.best)+'</div>';
 o+=WT.map((w,i)=>'<div class="li"><span>'+n$(w[0])+' points</span><span class="mute sm">'+(w[1]?w[1]+' coins':'')+(w[2]?w[2]+' gems':'')+'</span><button class="btn" data-a="wclaim" data-v="'+i+'"'+(S.wk.best<w[0]||S.wk.cl.includes(i)?' disabled':'')+'>'+(S.wk.cl.includes(i)?'Claimed':'Claim')+'</button></div>').join('');
 const rows=(BW_API&&LB.length?LB.map(r=>[r.name,r.pts]):S.wk.top.map(s=>['You',s])).slice(0,10);
@@ -220,4 +242,9 @@ case'snd':S.snd=!S.snd;save();render();if(S.snd)sfx.reward();break;
 case'hap':S.hap=!S.hap;save();render();buzz(20);break;
 case'reset':if(confirm('Reset all progress?')){S=def();S.t0=Date.now();G=null;save();render()}break}});
 addEventListener('hashchange',route);if(!S.t0){S.t0=Date.now();save()}route();
+
+if(BW_API){
+  loadTop();
+  loadAttempts();
+}
 </script></body></html>

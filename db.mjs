@@ -37,3 +37,21 @@ export function setAttempts(week, userId, value) {
     VALUES (?, ?, ?)
   `).run(week, userId, value);
 }
+
+export function saveScore(week, userId, playerName, score) {
+  db.prepare(`
+    INSERT OR REPLACE INTO leaderboard_scores
+    (week, userId, playerName, score)
+    VALUES (?, ?, ?, ?)
+  `).run(week, userId, playerName, score);
+}
+
+export function getTopScores(week) {
+  return db.prepare(`
+    SELECT playerName as name, score as pts
+    FROM leaderboard_scores
+    WHERE week = ?
+    ORDER BY score DESC
+    LIMIT 10
+  `).all(week);
+}

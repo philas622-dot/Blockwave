@@ -6,7 +6,12 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { replay } from './replay.mjs';
-import db, { getAttempts, setAttempts } from './db.mjs';
+import db, {
+  getAttempts,
+  setAttempts,
+  saveScore,
+  getTopScores
+} from './db.mjs';
 
 const PORT = process.env.PORT || 3000;
 const SECRET = process.env.BW_SECRET;
@@ -99,15 +104,30 @@ http.createServer(async (req, res) => {
   week,
   uid,
   getAttempts(week, uid) + 1
+);saveScore(
+  week,
+  uid,
+  name,
+  r.score
 );
-      const board = boards.get(week) ?? boards.set(week, new Map()).get(week), cur = board.get(uid);
-      if (!cur || r.score > cur.pts) board.set(uid, { name, pts: r.score });
-      return send(res, 200, { ok: true, pts: r.score });
+
+return send(res, 200, { ok: true, pts: r.score });
     }
+if (req.method === 'GET' && url.pathname === '/attempts') {
+  const used = getAttempts(weekKey(), uid);
+
+  return send(res, 200, {
+    week: weekKey(),
+    used,
+    remaining: Math.max(0, 3 - used)
+  });
+}
     if (req.method === 'GET' && url.pathname === '/top') {
-      const board = boards.get(weekKey()) ?? new Map();
-      return send(res, 200, { week: weekKey(), top: [...board.values()].sort((a, c) => c.pts - a.pts).slice(0, 10) });
-    }
+      return send(res, 200, {
+  week: weekKey(),
+  top: getTopScores(weekKey())
+});
+}
     send(res, 404, { error: 'not_found' });
   } catch (e) { console.error(e); send(res, 500, { error: 'server' }); }
 }).listen(PORT, () => console.log('listening on ' + PORT));
