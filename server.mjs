@@ -6,13 +6,14 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { replay } from './replay.mjs';
-import {
+import db, {
   getAttempts,
   setAttempts,
   saveScore,
   getTopScores,
   getProfile,
-  createProfile
+  createProfile,
+  addReward
 } from './db.mjs';
 
 const PORT = process.env.PORT || 3000;
@@ -138,6 +139,20 @@ http.createServer(async (req, res) => {
       return send(res, 200, profile);
     }
 
+if (req.method === 'POST' && url.pathname === '/reward') {
+  addReward(uid, {
+    coins: Number(b.coins || 0),
+    gems: Number(b.gems || 0),
+    hints: Number(b.hints || 0),
+    revives: Number(b.revives || 0),
+    spins: Number(b.spins || 0)
+  });
+
+  return send(res, 200, {
+    ok: true,
+    profile: getProfile(uid)
+  });
+}
     if (req.method === 'POST' && url.pathname === '/ads/start') {
       if (!KINDS.has(b.kind)) return send(res, 400, { error: 'bad_kind' });
       for (const [key, v] of nonces) if (v.exp < Date.now()) nonces.delete(key);
